@@ -1,0 +1,10 @@
+{
+  "name": "baseline-q4km",
+  "model": "models/Qwen3.5-4B-Q4_K_M.gguf",
+  "server": "bin/llama-server.exe",
+  "port": 8177,
+  "ctx": 12288,
+  "args": ["-dev", "Vulkan1", "-ngl", "99", "-fa", "off", "-np", "1", "-ub", "192", "--jinja", "--no-webui"],
+  "env": {},
+  "sampling": {"temperature": 0.3, "top_p": 0.9}
+}

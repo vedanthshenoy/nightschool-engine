@@ -1,0 +1,8 @@
+data/
+engine/bin/
+engine/models/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.gguf

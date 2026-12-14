@@ -1,0 +1,22 @@
+[project]
+name = "nightschool"
+version = "0.1.0"
+description = "Claude Code builds per-task harnesses overnight so a small local model can redo your tasks."
+requires-python = ">=3.12"
+dependencies = ["pyyaml>=6"]
+
+[project.scripts]
+nightschool = "nightschool.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["nightschool"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
