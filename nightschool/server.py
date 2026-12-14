@@ -102,9 +102,11 @@ class Server:
         self._start()
 
     def chat(self, messages: list[dict], schema: dict | None = None, *, seed: int = 0, max_tokens: int = 1024,
-             timeout: int = 600) -> dict:
+             timeout: int = 600, temperature: float | None = None) -> dict:
         body = {"messages": messages, "max_tokens": max_tokens, "seed": seed, "cache_prompt": True,
                 "chat_template_kwargs": {"enable_thinking": False}, **self.p.get("sampling", {})}
+        if temperature is not None:
+            body["temperature"] = temperature
         if schema:
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "r", "schema": schema}}
         for tries in range(3):
