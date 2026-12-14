@@ -20,18 +20,22 @@ def on_ac() -> bool:
     return p.ac != 0  # 255 = unknown: do not block on it
 
 
-def free_ram_mb() -> int:
+def memory_mb() -> tuple[int, int]:
+    """(free RAM, free commit). Commit is RAM plus page file, and is what "out of memory" on Windows really means."""
     m = _Mem(len=ctypes.sizeof(_Mem))
     ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
-    return int(m.avail / 1048576)
+    return int(m.avail / 1048576), int(m.ap / 1048576)
 
 
-def preflight(min_ram: int = 2048) -> list[str]:
+def preflight(min_ram: int = 1300, min_commit: int = 6500) -> list[str]:
+    """Limits come from measurement: the server peaked at 1.3 GB of RAM and reserved 5 GB of commit."""
     out = []
     if not on_ac():
         out.append("The laptop is on battery. Plug it in.")
-    if free_ram_mb() < min_ram:
-        out.append(f"Only {free_ram_mb()} MB of RAM is free, {min_ram} MB is needed. Close your browser and other apps.")
+    ram, commit = memory_mb()
+    if ram < min_ram or commit < min_commit:
+        out.append(f"Not enough memory: {ram} MB RAM free (needs {min_ram}), {commit} MB including page file (needs {min_commit}). "
+                   "Close your browser and other apps.")
     return out
 
 
