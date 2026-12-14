@@ -16,6 +16,10 @@ class GpuBusy(RuntimeError):
     pass
 
 
+class ServerDown(RuntimeError):
+    """The engine failed, not the student. Such an attempt must never be scored."""
+
+
 class GpuLock:
     """One GPU user at a time: the night loop or the engine benchmarks. Freed by the OS if the process dies."""
 
@@ -78,7 +82,7 @@ class Server:
             time.sleep(0.5)
         raise RuntimeError("llama-server did not become ready in 240 s")
 
-    def __exit__(self, *a):
+    def _stop(self):
         if self.proc and self.proc.poll() is None:
             self.proc.terminate()
             try:
@@ -87,7 +91,15 @@ class Server:
                 self.proc.kill()
         if getattr(self, "logf", None):
             self.logf.close()
+
+    def __exit__(self, *a):
+        self._stop()
         self.lock.__exit__()
+
+    def restart(self):
+        self._stop()
+        time.sleep(5)
+        self._start()
 
     def chat(self, messages: list[dict], schema: dict | None = None, *, seed: int = 0, max_tokens: int = 1024,
              timeout: int = 600) -> dict:
@@ -95,13 +107,26 @@ class Server:
                 "chat_template_kwargs": {"enable_thinking": False}, **self.p.get("sampling", {})}
         if schema:
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "r", "schema": schema}}
-        req = urllib.request.Request(self.url + "/v1/chat/completions", json.dumps(body).encode(),
-                                     {"Content-Type": "application/json"})
-        t = time.time()
-        try:
-            r = json.load(urllib.request.urlopen(req, timeout=timeout))
-        except urllib.error.HTTPError as e:
-            raise RuntimeError(f"llama-server {e.code}: {e.read().decode('utf8', 'replace')[:800]}") from e
+        for tries in range(3):
+            req = urllib.request.Request(self.url + "/v1/chat/completions", json.dumps(body).encode(),
+                                         {"Content-Type": "application/json"})
+            t = time.time()
+            try:
+                r = json.load(urllib.request.urlopen(req, timeout=timeout))
+                break
+            except urllib.error.HTTPError as e:
+                err = f"llama-server {e.code}: {e.read().decode('utf8', 'replace')[:800]}"
+                if e.code < 500:  # our request was bad, for example too long: that counts against the attempt
+                    raise RuntimeError(err) from e
+            except OSError as e:
+                err = f"llama-server did not answer: {e}"
+            if tries < 2:
+                try:
+                    self.restart()
+                except (RuntimeError, OSError) as e:
+                    err += f"; restart failed: {str(e)[-300:]}"
+        else:
+            raise ServerDown(err)
         c = r["choices"][0]
         return {"text": c["message"].get("content") or "", "finish": c["finish_reason"], "seconds": time.time() - t,
                 "usage": r.get("usage", {}), "timings": r.get("timings", {})}

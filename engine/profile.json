@@ -4,7 +4,7 @@
   "server": "bin/llama-server.exe",
   "port": 8177,
   "ctx": 12288,
-  "args": ["-dev", "Vulkan1", "-ngl", "99", "-fa", "off", "-np", "1", "-ub", "192", "--jinja", "--no-webui"],
+  "args": ["-dev", "Vulkan1", "-ngl", "99", "-fa", "off", "-np", "1", "-ub", "192", "--jinja", "--no-webui", "--cache-ram", "512", "--ctx-checkpoints", "8"],
   "env": {},
   "sampling": {"temperature": 0.3, "top_p": 0.9}
 }
