@@ -27,8 +27,8 @@ def memory_mb() -> tuple[int, int]:
     return int(m.avail / 1048576), int(m.ap / 1048576)
 
 
-def preflight(min_ram: int = 1300, min_commit: int = 6500) -> list[str]:
-    """Limits come from measurement: the server peaked at 1.3 GB of RAM and reserved 5 GB of commit."""
+def preflight(min_ram: int = 1300, min_commit: int = 5800) -> list[str]:
+    """Limits come from measurement: the server uses about 1 GB of RAM and reserves up to 5 GB, the sandbox needs the rest."""
     out = []
     if not on_ac():
         out.append("The laptop is on battery. Plug it in.")
