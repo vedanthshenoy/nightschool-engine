@@ -1,0 +1,35 @@
+{"when": "2026-12-15 03:39", "name": "today Q4_K_M", "gb": 2.835, "kl_mean": 0.067222, "kl_median": 0.004716, "kl_95": 0.096491, "kl_99": 0.999782, "same_top": 93.983}
+{"when": "2026-12-15 03:39", "name": "stock Q3_K_M", "gb": 2.375, "kl_mean": 0.164425, "kl_median": 0.01433, "kl_95": 0.332937, "kl_99": 3.433805, "same_top": 89.888}
+{"when": "2026-12-15 03:39", "name": "stock UD-IQ3_XXS", "gb": 2.104, "kl_mean": 0.213776, "kl_median": 0.03368, "kl_95": 0.618897, "kl_99": 3.24024, "same_top": 86.554}
+{"when": "2026-12-15 03:39", "name": "Q3_K_M, generic data", "gb": 2.319, "kl_mean": 0.19442, "kl_median": 0.020608, "kl_95": 0.435188, "kl_99": 4.222155, "same_top": 88.693}
+{"when": "2026-12-15 03:41", "name": "sanity: reference against itself", "gb": 4.611, "kl_mean": 0.005655, "kl_median": 0.000136, "kl_95": 0.002854, "kl_99": 0.033809, "same_top": 98.545}
+{"when": "2026-12-15 03:44", "name": "Q3_K_M, your data", "gb": 2.319, "kl_mean": 0.188682, "kl_median": 0.019973, "kl_95": 0.417914, "kl_99": 3.633736, "same_top": 88.911}
+{"when": "2026-12-15 03:47", "name": "all 4 bits", "gb": 2.632, "kl_mean": 0.077966, "kl_median": 0.00566, "kl_95": 0.118151, "kl_99": 1.232645, "same_top": 93.461, "group": "none"}
+{"when": "2026-12-15 03:50", "name": "3 bits: token_embd", "gb": 2.383, "kl_mean": 0.104365, "kl_median": 0.011112, "kl_95": 0.184692, "kl_99": 1.483229, "same_top": 90.529, "group": "token_embd"}
+{"when": "2026-12-15 03:50", "group": "token_embd", "mb_saved": 249, "kl_per_100mb": 0.0106}
+{"when": "2026-12-15 03:53", "name": "3 bits: linear attention in", "gb": 2.558, "kl_mean": 0.101145, "kl_median": 0.008519, "kl_95": 0.175837, "kl_99": 1.649164, "same_top": 92.126, "group": "linear attention in"}
+{"when": "2026-12-15 03:53", "group": "linear attention in", "mb_saved": 74, "kl_per_100mb": 0.03132}
+{"when": "2026-12-15 03:56", "name": "3 bits: linear attention out", "gb": 2.598, "kl_mean": 0.136091, "kl_median": 0.010063, "kl_95": 0.220334, "kl_99": 2.840756, "same_top": 91.05, "group": "linear attention out"}
+{"when": "2026-12-15 03:56", "group": "linear attention out", "mb_saved": 34, "kl_per_100mb": 0.17096}
+{"when": "2026-12-15 03:59", "name": "3 bits: gates", "gb": 2.598, "kl_mean": 0.107322, "kl_median": 0.007319, "kl_95": 0.158588, "kl_99": 1.996105, "same_top": 92.593, "group": "gates"}
+{"when": "2026-12-15 03:59", "group": "gates", "mb_saved": 34, "kl_per_100mb": 0.08634}
+{"when": "2026-12-15 04:02", "name": "3 bits: full attention", "gb": 2.59, "kl_mean": 0.116981, "kl_median": 0.010745, "kl_95": 0.216872, "kl_99": 1.895816, "same_top": 91.278, "group": "full attention"}
+{"when": "2026-12-15 04:02", "group": "full attention", "mb_saved": 42, "kl_per_100mb": 0.09289}
+{"when": "2026-12-15 04:05", "name": "3 bits: ffn_down", "gb": 2.517, "kl_mean": 0.113686, "kl_median": 0.009603, "kl_95": 0.204078, "kl_99": 1.744329, "same_top": 91.811, "group": "ffn_down"}
+{"when": "2026-12-15 04:05", "group": "ffn_down", "mb_saved": 115, "kl_per_100mb": 0.03106}
+{"when": "2026-12-15 04:08", "name": "3 bits: ffn_up+gate early", "gb": 2.563, "kl_mean": 0.117895, "kl_median": 0.008489, "kl_95": 0.190743, "kl_99": 1.889218, "same_top": 91.789, "group": "ffn_up+gate early"}
+{"when": "2026-12-15 04:08", "group": "ffn_up+gate early", "mb_saved": 69, "kl_per_100mb": 0.05787}
+{"when": "2026-12-15 04:11", "name": "3 bits: ffn_up+gate middle", "gb": 2.563, "kl_mean": 0.091435, "kl_median": 0.007958, "kl_95": 0.155186, "kl_99": 1.688565, "same_top": 92.538, "group": "ffn_up+gate middle"}
+{"when": "2026-12-15 04:11", "group": "ffn_up+gate middle", "mb_saved": 69, "kl_per_100mb": 0.01952}
+{"when": "2026-12-15 04:14", "name": "3 bits: ffn_up+gate late", "gb": 2.563, "kl_mean": 0.086501, "kl_median": 0.007511, "kl_95": 0.151282, "kl_99": 1.223428, "same_top": 92.669, "group": "ffn_up+gate late"}
+{"when": "2026-12-15 04:14", "group": "ffn_up+gate late", "mb_saved": 69, "kl_per_100mb": 0.01237}
+{"when": "2026-12-15 04:18", "name": "mix-2.43", "gb": 2.438, "kl_mean": 0.088442, "kl_median": 0.009478, "kl_95": 0.176634, "kl_99": 1.325235, "same_top": 91.952, "recipe": ["Q4_K_S", "ssm_out=q6_K", "attn_(q|k|v|output)\\.=q5_K", "token_embd=q4_K", "blk\\.(1[1-9]|2[0-9]|3[0-2])\\.ffn_(up|gate)=q3_K"]}
+{"when": "2026-12-15 04:21", "name": "mix-2.50", "gb": 2.501, "kl_mean": 0.079212, "kl_median": 0.008472, "kl_95": 0.154657, "kl_99": 0.904387, "same_top": 92.593, "recipe": ["Q4_K_S", "ssm_out=q6_K", "attn_(q|k|v|output)\\.=q5_K", "attn_gate=q5_K", "token_embd=q4_K", "blk\\.(1[6-9]|2[0-9]|3[0-2])\\.ffn_(up|gate)=q3_K"]}
+{"when": "2026-12-15 04:24", "name": "mix-2.25", "gb": 2.285, "kl_mean": 0.119865, "kl_median": 0.016562, "kl_95": 0.269352, "kl_99": 1.645584, "same_top": 89.758, "recipe": ["Q4_K_S", "ssm_out=q6_K", "attn_(q|k|v|output)\\.=q5_K", "token_embd=q3_K", "blk\\.(1[1-9]|2[0-9]|3[0-2])\\.ffn_(up|gate)=q3_K", "blk\\.(1[1-9]|2[0-9]|3[0-2])\\.ffn_down=q3_K"]}
+{"when": "2026-12-15 04:32", "name": "auto-2.4", "gb": 2.359, "kl_mean": 0.114159, "kl_median": 0.00914, "kl_95": 0.202932, "kl_99": 2.339432, "same_top": 91.767, "recipe": ["size=2250mib", "Q4_K_M"]}
+{"when": "2026-12-15 04:41", "name": "auto-2.2", "gb": 2.16, "kl_mean": 0.157836, "kl_median": 0.019902, "kl_95": 0.366154, "kl_99": 2.91114, "same_top": 90.008, "recipe": ["size=2060mib", "Q4_K_M"]}
+{"when": "2026-12-15 04:46", "name": "t-q4_0", "gb": 2.618, "kl_mean": 0.140402, "kl_median": 0.010892, "kl_95": 0.238329, "kl_99": 2.861589, "same_top": 90.996, "recipe": ["Q4_0"]}
+{"when": "2026-12-15 04:48", "name": "t-embd-q4_0", "gb": 2.454, "kl_mean": 0.143215, "kl_median": 0.012651, "kl_95": 0.25848, "kl_99": 2.788426, "same_top": 90.638, "recipe": ["Q4_0", "token_embd=q4_0"]}
+{"when": "2026-12-15 04:52", "name": "t-ks-embd-q4_K", "gb": 2.468, "kl_mean": 0.087924, "kl_median": 0.006988, "kl_95": 0.132952, "kl_99": 1.319701, "same_top": 92.56, "recipe": ["Q4_K_S", "token_embd=q4_K"]}
+{"when": "2026-12-15 04:55", "name": "own-a", "gb": 2.533, "kl_mean": 0.077247, "kl_median": 0.006775, "kl_95": 0.1233, "kl_99": 0.896196, "same_top": 93.038, "recipe": ["Q4_K_S", "token_embd=q4_K", "ssm_out=q6_K"]}
+{"when": "2026-12-15 04:58", "name": "own-b", "gb": 2.533, "kl_mean": 0.086114, "kl_median": 0.007932, "kl_95": 0.141231, "kl_99": 1.321212, "same_top": 92.495, "recipe": ["Q4_K_S", "token_embd=q4_0", "ssm_out=q6_K", "blk\\.(1[1-9]|2[0-9]|3[0-2])\\.ffn_(up|gate)=q4_0"]}

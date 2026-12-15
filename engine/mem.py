@@ -11,15 +11,16 @@ TRY = {
     "now": [],
     "cache 0": ["--cache-ram", "0"],
     "cache 200": ["--cache-ram", "200"],
-    "cache 1024": ["--cache-ram", "1024"],
-    "cache 200, 4 checkpoints": ["--cache-ram", "200", "--ctx-checkpoints", "4"],
     "cache 0, 32 checkpoints": ["--cache-ram", "0", "--ctx-checkpoints", "32"],
-    "no mmap": ["--no-mmap"],
-    "8-bit KV": ["-ctk", "q8_0", "-ctv", "q8_0"],
+    "cache 0, direct loading": ["--cache-ram", "0", "-lm", "dio"],
+    "cache 0, direct, 3 checkpoints": ["--cache-ram", "0", "-lm", "dio", "--ctx-checkpoints", "3"],
+    "cache 0, direct, 8-bit keys": ["--cache-ram", "0", "-lm", "dio", "-ctk", "q8_0"],
+    "draft layer": ["--cache-ram", "0", "-lm", "dio", "--spec-type", "draft-mtp"],
+    "draft from text": ["--cache-ram", "0", "-lm", "dio", "--spec-type", "ngram-mod"],
 }
 
 if __name__ == "__main__":
-    base, reqs = read_json(ENGINE / "profile.json"), traffic(["original-s11"])
+    base, reqs = read_json(ENGINE / "profile.json"), traffic(["original-s11"])[:30]
     only = sys.argv[1:]
     for name, args in TRY.items():
         if only and name not in only:

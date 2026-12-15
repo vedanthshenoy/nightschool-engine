@@ -35,7 +35,7 @@ def memory(proc) -> dict:
         vram = round(float(r.stdout.strip().replace(",", ".")) / 1048576)
     except ValueError:
         vram = None
-    return {"ram_peak_mb": round(m.peak_ws / 1048576), "commit_peak_mb": round(m.peak_commit / 1048576), "vram_mb": vram}
+    return {"ram_mb": round(m.ws / 1048576), "ram_peak_mb": round(m.peak_ws / 1048576), "commit_peak_mb": round(m.peak_commit / 1048576), "vram_mb": vram}
 
 
 def merge(prof: dict, change: dict) -> dict:
