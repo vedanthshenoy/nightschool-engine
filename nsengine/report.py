@@ -8,7 +8,10 @@ from .paths import WORK, read_json, rows
 
 
 def _pct(p: dict) -> str:
-    return f"{p['pct']:+.1f}% (95% interval {p['pct_low']:+.1f}% to {p['pct_high']:+.1f}%, better on {p['b_better_chunks']} of {p['n']} chunks)"
+    """'12.3% lower KL' with the interval in the same terms: positive numbers are lower KL, negative higher."""
+    word = "lower" if p["pct"] >= 0 else "higher"
+    return (f"{abs(p['pct']):.1f}% {word} KL (95% interval: {p['pct_low']:+.1f}% to {p['pct_high']:+.1f}%, where + is lower; "
+            f"lower on {p['b_better_chunks']} of {p['n']} chunks)")
 
 
 def datacheck_text(r: dict, generic_from: str | None = None) -> str:
@@ -20,9 +23,9 @@ def datacheck_text(r: dict, generic_from: str | None = None) -> str:
             x = r[k]
             L.append(f"| {label} | {x['gb']:.3f} | {x['kl_mean']:.4f} | {x['kl_99']:.3f} | {x['same_top']:.1f}% |")
     L.append("")
-    L.append(f"- Your data against none: KL lower by {_pct(r['yours_vs_none'])}")
+    L.append(f"- Your data against none: {_pct(r['yours_vs_none'])}")
     if "yours_vs_generic" in r:
-        L.append(f"- Your data against generic: KL lower by {_pct(r['yours_vs_generic'])}")
+        L.append(f"- Your data against generic: {_pct(r['yours_vs_generic'])}")
     v = r["verdict"]
     what = "generic" if "yours_vs_generic" in r else "no"
     L.append("")
@@ -34,18 +37,21 @@ def datacheck_text(r: dict, generic_from: str | None = None) -> str:
 
 
 def sense_text(s: dict) -> str:
+    """One row per group: the KL change and the MB change for each type it was tried at, most sensitive group first."""
     by: dict[str, dict] = {}
     for r in s["rows"]:
-        by.setdefault(r["group"], {})[r["direction"]] = r
-    order = sorted(by, key=lambda g: -(by[g].get("down", {}).get("kl_per_100mb", 0)))
+        by.setdefault(r["group"], {})[r["to"]] = r
+    types = sorted({r["to"] for r in s["rows"]})
+    worst = lambda g: max((r["kl_per_100mb"] for r in by[g].values() if r["direction"] == "down"), default=0)
+    order = sorted(by, key=lambda g: -worst(g))
     L = [f"## Which layers matter (from {s['base']}, {s['base_gb']:.3f} GB, KL {s['base_kl']:.4f})", "",
-         "KL change per 100 MB: how much quality one group loses per 100 MB saved with fewer bits, or gains per 100 MB spent on more bits.", "",
-         "| group | MB | fewer bits: MB | KL per 100 MB saved | more bits: MB | KL per 100 MB spent |", "|---|---|---|---|---|---|"]
+         "Each group alone moved to another type: KL change and MB change. The last column is the KL lost per 100 MB saved at the",
+         "smallest type tried: high means keep its bits.", "",
+         "| group | MB | now | " + " | ".join(types) + " | KL per 100 MB saved |", "|---|---|---|" + "---|" * len(types) + "---|"]
     for g in order:
-        d, u = by[g].get("down"), by[g].get("up")
-        mb = s["groups"].get(g, {}).get("mb", "")
-        L.append(f"| {g} | {mb} | {d['mb']:+.0f} | {d['kl_per_100mb']:.4f} | " if d else f"| {g} | {mb} | | | ")
-        L[-1] += (f"{u['mb']:+.0f} | {-u['d_kl'] / max(1, u['mb']) * 100:.4f} |" if u else " | |")
+        cells = [f"{by[g][t]['d_kl']:+.4f} ({by[g][t]['mb']:+.0f})" if t in by[g] else "" for t in types]
+        info = s["groups"].get(g, {})
+        L.append(f"| {g} | {info.get('mb', '')} | {'/'.join(info.get('types', []))} | " + " | ".join(cells) + f" | {worst(g):.3f} |")
     if order:
         L += ["", f"Most sensitive: **{order[0]}**. Least sensitive: **{order[-1]}**."]
     return "\n".join(L)
@@ -69,7 +75,7 @@ def write(lab) -> Path:
     s = read_json(lab.dir / "sense.json")
     if s:
         L += [sense_text(s), ""]
-    mixes = [r for r in rows(lab.results) if r["name"].startswith(("mix-", "auto-"))]
+    mixes = list({r["name"]: r for r in rows(lab.results) if r["name"].startswith(("mix-", "auto-"))}.values())  # the latest of each
     if mixes:
         L += ["## Mixes for a target size", "", "| model | GB | mean KL | predicted KL | 99% KL | same top token |", "|---|---|---|---|---|---|"]
         for r in mixes:
@@ -79,7 +85,7 @@ def write(lab) -> Path:
             auto = next((x for x in mixes if x["name"] == "auto-" + m["name"][4:]), None)
             if auto:
                 p = stats.paired(auto["chunks"], m["chunks"])
-                L.append(f"- {m['name']} against llama-quantize's own mix at the same size: KL lower by {_pct(p)}: {stats.verdict(p)}")
+                L.append(f"- {m['name']} against llama-quantize's own mix at the same size: {_pct(p)}: {stats.verdict(p)}")
         L.append("")
     sp = [r for r in rows(WORK / "speed.jsonl") if r["model"].startswith(lab.dir.name) or (lab.dir / r["model"]).exists()]
     if sp:

@@ -15,7 +15,7 @@ import shutil
 from pathlib import Path
 
 from . import gguf, llama, stats
-from .paths import append, model_dir, read_json, rows, write_json
+from .paths import append, model_dir, read_json, rows, slug, write_json
 
 # bytes per weight of the types the planner moves groups between
 TYPE_BPW = {"q2_K": 84 / 256, "q3_K": 110 / 256, "q4_K": 144 / 256, "q5_K": 176 / 256, "q6_K": 210 / 256, "q8_0": 34 / 32,
@@ -50,6 +50,10 @@ class Lab:
     @property
     def results(self) -> Path:
         return self.dir / "results.jsonl"
+
+    def model_path(self, name: str) -> Path:
+        """Measurement names are free text ("sense Q4_K_S attn_q/k/v/output q3_K"); file names must not be."""
+        return self.dir / f"{slug(name)}.gguf"
 
     def log(self, name: str) -> Path:
         return self.dir / "logs" / f"{re.sub(r'[^A-Za-z0-9._+-]+', '-', name)}.log"
@@ -114,7 +118,7 @@ class Lab:
 
     def make(self, name: str, recipe: list[str], imatrix: Path | None) -> Path:
         """recipe: a base type such as Q4_K_S, then pattern=type rules, or size=2.4G for llama-quantize's own allocation."""
-        out = self.dir / f"{name}.gguf"
+        out = self.model_path(name)
         size = [r for r in recipe if r.startswith("size=")]
         rules = [r for r in recipe if "=" in r and not r.startswith("size=")]
         kind = next((r for r in recipe if "=" not in r), "Q4_K_M")
@@ -167,12 +171,13 @@ class Lab:
         append(self.dir / "datacheck.jsonl", **out)
         return out
 
-    def sense(self, im: Path | None, base: str = "Q4_K_S", down: str = "q3_K", up: str = "q6_K", only: list[str] | None = None,
-              say=print) -> list[dict]:
-        """Each group alone gets fewer bits (down) and more bits (up). The KL change per MB is how much that group matters."""
+    def sense(self, im: Path | None, base: str = "Q4_K_S", types: tuple[str, ...] = ("q3_K", "q4_K", "q5_K", "q6_K"),
+              only: list[str] | None = None, say=print) -> list[dict]:
+        """Each group alone moves to every other type in `types`. The KL change per MB is how much that group matters; the in-between
+        steps matter as much as the extremes (taking 6-bit embeddings to 4 bits can be free when 3 bits is not). A type a group already
+        has is skipped."""
         z = self.build_and_measure(f"sense {base}", [base], im, keep=True, group="none")
-        basefile = self.dir / f"sense {base}.gguf"
-        h = gguf.read(basefile)
+        h = gguf.read(self.model_path(f"sense {base}"))
         gs = gguf.groups(h)
         self.meta["groups"] = gs
         self.meta["sense_base"] = base
@@ -181,11 +186,17 @@ class Lab:
         for g, info in gs.items():
             if only and g not in only:
                 continue
-            for direction, t in (("down", down), ("up", up)):
+            have = {t.type_name.lower() for t in h.tensors if re.search(info["pattern"], t.name)}
+            info["types"] = sorted(have)
+            for t in types:
+                if have == {t.lower()}:
+                    continue
                 r = self.build_and_measure(f"sense {base} {g} {t}", [base, f"{info['pattern']}={t}"], im, keep=False, group=g, to=t)
                 d_mb = (r["gb"] - z["gb"]) * 1000
-                row = {"group": g, "to": t, "direction": direction, "mb": round(d_mb, 1), "kl": r["kl_mean"], "d_kl": round(r["kl_mean"] - z["kl_mean"], 5),
-                       "kl_per_100mb": round((r["kl_mean"] - z["kl_mean"]) / (abs(d_mb) or 1) * 100, 5)}
+                if abs(d_mb) < 0.5:
+                    continue
+                row = {"group": g, "to": t, "direction": "down" if d_mb < 0 else "up", "mb": round(d_mb, 1), "kl": r["kl_mean"],
+                       "d_kl": round(r["kl_mean"] - z["kl_mean"], 5), "kl_per_100mb": round((r["kl_mean"] - z["kl_mean"]) / abs(d_mb) * 100, 5)}
                 say(f"  {g:28} {t:5} {row['mb']:+8.1f} MB  KL {row['d_kl']:+.4f}")
                 out.append(row)
         write_json(self.dir / "sense.json", {"base": base, "base_kl": z["kl_mean"], "base_gb": z["gb"], "imatrix": im.name if im else None,

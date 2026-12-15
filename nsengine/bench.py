@@ -161,7 +161,10 @@ def tune(model: Path, device: str, reqs: list[dict], ctx: int = 8192, rounds: in
         table[name] = {"seconds_per_action": st.median(r["seconds_per_action"] for r in ok), "decode_tps": st.median(r["decode_tps"] for r in ok),
                        "draft_accept": ok[0]["draft_accept"], "same_answers": round(same, 2), "ram_mb": ok[0].get("ram_mb"), "vram_mb": ok[0].get("vram_mb")}
     usable = {k: v for k, v in table.items() if "seconds_per_action" in v and v["same_answers"] >= 0.8}
-    best = min(usable, key=lambda k: usable[k]["seconds_per_action"]) if usable else None
+    best = None
+    if usable:  # a setting with extra flags must be at least 3% faster than a simpler one to be worth it
+        fastest = min(v["seconds_per_action"] for v in usable.values())
+        best = min((k for k, v in usable.items() if v["seconds_per_action"] <= fastest * 1.03), key=lambda k: (len(cands[k]), usable[k]["seconds_per_action"]))
     out = {"model": str(model), "device": device, "ctx": ctx, "results": table, "best": best, "args": cands.get(best)}
     append(WORK / "tune.jsonl", **out)
     return out

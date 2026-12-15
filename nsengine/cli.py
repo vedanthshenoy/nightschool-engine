@@ -168,7 +168,7 @@ def cmd_sense(a) -> int:
     im = {"yours": mine, "generic": None, "none": None}[a.imatrix]
     if a.imatrix == "generic":
         im = generic_imatrix(lab, tokens)
-    lab.sense(im, base=a.base, down=a.down, up=a.up, only=a.group)
+    lab.sense(im, base=a.base, types=tuple(a.types.split(",")), only=a.group)
     print(report.sense_text(read_json(lab.dir / "sense.json")))
     report.write(lab)
     return 0
@@ -192,7 +192,8 @@ def cmd_plan(a) -> int:
             r = lab.build_and_measure(name, p["recipe"], im, keep=True, plan_target=t, predicted_kl=p["predicted_kl"])
             print(f"   built {name}.gguf: {r['gb']:.3f} GB, KL {r['kl_mean']:.4f} (predicted {p['predicted_kl']:.4f}), 99% {r['kl_99']:.3f}")
             if a.compare:
-                auto = lab.build_and_measure(f"auto-{t:.2f}", [s["base"], f"size={t}G"], im, keep=False, plan_target=t)
+                # llama-quantize counts --target-size in GiB, the plan in GB
+                auto = lab.build_and_measure(f"auto-{t:.2f}", [s["base"], f"size={t * 1e9 / 2 ** 30:.4f}G"], im, keep=False, plan_target=t)
                 print(f"   llama-quantize --target-size at the same size: {auto['gb']:.3f} GB, KL {auto['kl_mean']:.4f}"
                       f" -> {stats.verdict(stats.paired(auto['chunks'], r['chunks']))} for the plan")
     report.write(lab)
@@ -264,7 +265,7 @@ def main(argv=None) -> int:
     p.add_argument("--recipe", action="append", help="quantization to test, e.g. Q4_K_M (default) or Q3_K_M; repeatable"); p.add_argument("--no-generic", action="store_true")
     p.set_defaults(f=cmd_check)
     p = sub.add_parser("sense", help="which layer groups lose most from fewer bits"); lab_args(p)
-    p.add_argument("--base", default="Q4_K_S"); p.add_argument("--down", default="q3_K"); p.add_argument("--up", default="q6_K")
+    p.add_argument("--base", default="Q4_K_S"); p.add_argument("--types", default="q3_K,q4_K,q5_K,q6_K", help="types each group is tried at")
     p.add_argument("--imatrix", choices=["yours", "generic", "none"], default="yours"); p.add_argument("--group", action="append"); p.set_defaults(f=cmd_sense)
     p = sub.add_parser("plan", help="the best bits per group for a target size"); lab_args(p)
     p.add_argument("--size", type=float, action="append", help="target GB; repeatable"); p.add_argument("--build", action="store_true", help="build and measure it")
