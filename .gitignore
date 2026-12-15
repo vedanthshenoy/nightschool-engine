@@ -1,8 +1,8 @@
-data/
-engine/bin/
-engine/models/
+# models, measurements on your own data, downloads and llama.cpp builds
+work/
+*.gguf
+*.kld
 .venv/
 __pycache__/
 *.pyc
 .pytest_cache/
-*.gguf

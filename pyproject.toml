@@ -1,12 +1,13 @@
 [project]
-name = "nightschool"
-version = "0.1.0"
-description = "Claude Code builds per-task harnesses overnight so a small local model can redo your tasks."
-requires-python = ">=3.12"
-dependencies = ["pyyaml>=6"]
+name = "nsengine"
+version = "0.2.0"
+description = "Find the best local model for your laptop, and quantize it layer by layer for your own work."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
 
 [project.scripts]
-nightschool = "nightschool.cli:main"
+nsengine = "nsengine.cli:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]
@@ -16,7 +17,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["nightschool"]
+packages = ["nsengine"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
