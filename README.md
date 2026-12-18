@@ -13,7 +13,7 @@ Three questions, each answered by measurement on your machine and your data rath
    gain per MB. `plan` then finds the best mix for a target size and can build it next to llama.cpp's own automatic mix.
 
 Then `bench` and `tune` measure speed and pick the fastest llama-server settings on the requests the model will really get, and
-write `profile.json` for nightschool-harness (the companion repo), where Claude Code teaches the
+write `profile.json` for [nightschool-harness](https://github.com/vedanthshenoy/nightschool-harness), where Claude Code teaches the
 small model your tasks.
 
 ## Quick start
